@@ -1,6 +1,6 @@
 // Creator portrait refresh: 2026-09-30
 const VERSION='smd-v21-phase36';
-const CORE_CACHE=VERSION+'-core';
+const CORE_CACHE=VERSION+'-core-ui2'; // Refresh shell without discarding downloaded packs.
 const PACK_PREFIX=VERSION+'-pack-';
 const CORE=['./','./index.html','./offline.html','./privacy.html','./terms.html','./settings.html','./about.html','./auth-callback.html','./manifest.webmanifest','./version.json','./assets/vendor/bootstrap/bootstrap.min.css','./assets/css/app.css','./assets/css/unified-search.css','./assets/css/offline-packs.css','./assets/css/personal-workspace.css','./assets/css/shell-navigation.css','./assets/css/design-system.css','./assets/js/core.js','./assets/js/i18n.js','./assets/js/unified-search.js','./assets/js/auth.js','./assets/js/login.js','./assets/js/offline-packs.js','./assets/js/pwa.js','./assets/js/workspace-pages.js','./assets/js/backup-manager.js','./assets/js/update-manager.js','./assets/js/cloud-auth.js','./assets/js/cloud-sync.js','./assets/js/cloud-readiness.js','./assets/js/shell-navigation.js','./assets/images/logo-book.svg','./assets/images/hero-dark.webp','./assets/images/hero-light.webp','./assets/images/login-anatomy.webp','./assets/images/heart.webp','./assets/images/lungs.webp','./assets/images/pancreas.webp','./assets/images/knee.webp','./assets/images/neuron.svg','./assets/images/suhail-about-2026-10.webp','./assets/icons/apple-touch-icon-180.png','./assets/icons/icon-192.png','./assets/icons/icon-512.png','./data/offline-packs.json','./data/auth-config.json'];
 self.addEventListener('install',event=>{
@@ -46,5 +46,6 @@ self.addEventListener('fetch',event=>{
     return;
   }
 
-  event.respondWith(caches.match(event.request,{ignoreSearch:true}).then(cached=>cached||fetch(event.request)));
+  // Prefer the current shell over an older copy in a downloaded offline pack.
+  event.respondWith(caches.open(CORE_CACHE).then(cache=>cache.match(event.request,{ignoreSearch:true})).then(cached=>cached||caches.match(event.request,{ignoreSearch:true})).then(cached=>cached||fetch(event.request)));
 });

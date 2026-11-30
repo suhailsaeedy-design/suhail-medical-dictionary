@@ -548,3 +548,85 @@
   .category-card{flex-basis:210px;height:96px;grid-template-columns:76px minmax(0,1fr)}
   .category-browser-head p{display:none}
 }
+
+/* Standard App UI — compact search-first workspace (v21.32.2).
+   Retains existing IDs, theme, language, navigation and dictionary actions. */
+.app-main,.content-wrap,.dictionary-tools,.top-search,.term-body{min-width:0}
+.app-topbar .top-search{flex:1 1 12rem}
+#home.hero{min-height:0!important;padding:20px 24px!important}
+#home .hero-copy{max-width:min(100%,740px)}
+#home h1{font-size:clamp(1.65rem,3vw,2.65rem)!important;line-height:1.12!important;margin:7px 0 8px;letter-spacing:-.025em}
+#home .lead{margin:0;line-height:1.4;font-size:.92rem!important}
+#home .hero-stats{margin-top:12px!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+#home .stat{min-width:0;padding:8px 10px!important}
+#home .stat b,#home .stat span{overflow-wrap:anywhere}
+.dictionary-tools{margin-top:10px!important;padding:12px!important}
+.dictionary-tools .search-row{grid-template-columns:minmax(0,1fr) auto minmax(0,.58fr) auto;gap:8px!important}
+.dictionary-tools .search-row>*{min-width:0;width:100%;height:44px}
+.dictionary-tools .search-row #advancedFiltersBtn{display:inline-flex!important;align-items:center;justify-content:center;white-space:normal;text-align:center}
+.category-browser-head{margin:12px 0 7px;align-items:center}
+.category-browser-head h2{font-size:1rem}
+.category-gallery{display:flex;overflow-x:auto;overflow-y:hidden;gap:8px;padding:2px 2px 8px;scroll-snap-type:x proximity;scrollbar-width:thin;overscroll-behavior-inline:contain}
+.category-card{flex:0 0 194px;height:68px;grid-template-columns:54px minmax(0,1fr);scroll-snap-align:start}
+.category-card-copy{padding:7px 9px;gap:3px}
+.category-card-copy strong{font-size:.84rem;overflow-wrap:anywhere}
+.category-card-copy small{font-size:.72rem}
+.term-grid{gap:9px;scroll-margin-top:calc(var(--topbar-h) + 10px)}
+.term-card,.term-grid[data-cols="3"] .term-card{min-height:116px;grid-template-columns:88px minmax(0,1fr)}
+.term-body{padding:10px}
+.term-body h3{font-size:1rem;margin-bottom:4px}
+.term-body p{margin-top:5px;line-height:1.4}
+.term-card .term-image img{object-fit:contain!important}
+.term-actions{gap:5px;flex-wrap:wrap}
+.term-actions .mini-btn{min-height:36px;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.section-head{gap:8px!important;margin-block:12px 8px}
+.section-head #bulkActions:not(.hidden),.section-head #selectedActions:not(.hidden){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));max-width:430px}
+.section-head #bulkActions .btn-ui,.section-head #selectedActions .btn-ui{min-height:44px!important;padding-inline:7px!important}
+.detail-drawer{overscroll-behavior-y:contain;padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))!important}
+.detail-drawer .close{position:sticky;top:0;z-index:10}
+:where(button,a,input,select,textarea,[tabindex]):focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+@media(min-width:861px) and (max-width:1400px){
+  .dictionary-tools .search-row{grid-template-columns:minmax(0,1fr) auto!important}
+  .dictionary-tools #categorySelect{grid-column:auto}
+  .term-grid[data-cols="3"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(min-width:861px){
+  .term-grid:not(:empty){max-height:clamp(250px,54dvh,680px);overflow-y:auto;overscroll-behavior-y:contain;padding:2px 3px 6px;align-content:start}
+  .app-main{padding-inline:16px!important}
+}
+@media(max-width:860px){
+  /* 16px inputs avoid Safari's automatic form-focus zoom without disabling pinch zoom. */
+  input:not([type="checkbox"]):not([type="radio"]),select,textarea,.app-topbar .top-search input{font-size:16px!important;max-width:100%}
+  .app-main{padding-top:calc(var(--topbar-h) + 8px)!important}
+  #home.hero{padding:13px 12px!important}
+  #home .hero-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important;margin-top:9px!important}
+  #home .stat{padding:6px 8px!important}
+  #home .eyebrow{letter-spacing:.09em}
+  #home h1{font-size:clamp(1.45rem,6vw,2rem)!important}
+  #home .lead{font-size:.82rem!important}
+  .dictionary-tools .search-row{grid-template-columns:minmax(0,1fr) auto!important}
+  .dictionary-tools #categorySelect{grid-column:auto!important}
+  .dictionary-tools #advancedFiltersBtn{grid-column:auto!important}
+  .category-browser-head{margin:10px 0 6px}
+  .category-browser-head p{display:none}
+  .category-card{flex:0 0 164px;height:64px;grid-template-columns:46px minmax(0,1fr)}
+  .term-card,.term-grid[data-cols="1"] .term-card,.term-grid[data-cols="2"] .term-card,.term-grid[data-cols="3"] .term-card{grid-template-columns:82px minmax(0,1fr)!important;min-height:108px}
+  .term-image{min-height:108px!important;padding:6px}
+  .term-body{padding:9px}
+  .term-actions .mini-btn{min-height:44px}
+  .bottom-nav.shell-bottom-nav a,.bottom-nav.shell-bottom-nav button{min-height:44px}
+  .section-head #bulkActions:not(.hidden),.section-head #selectedActions:not(.hidden){max-width:none}
+  .login-grid{padding-inline:12px!important;padding-top:72px!important;padding-bottom:20px!important}
+  .login-card{padding:16px 14px!important}
+  .welcome{margin:12px 0!important}
+  .account-button{min-height:64px!important;grid-template-columns:38px minmax(0,1fr) 18px;padding:8px 10px;gap:6px}
+  .account-button .aicon{width:36px;height:36px}
+  .account-button small{overflow-wrap:anywhere}
+  .consent-box{margin-top:12px;padding:10px}
+  .login-note{margin-block:8px}
+}
+@media(max-width:360px){
+  .dictionary-tools .search-row{grid-template-columns:minmax(0,1fr) auto!important}
+  .dictionary-tools .search-row #advancedFiltersBtn{font-size:.76rem;padding-inline:6px!important}
+  .term-card,.term-grid[data-cols="3"] .term-card{grid-template-columns:68px minmax(0,1fr)!important}
+}
