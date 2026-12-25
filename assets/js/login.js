@@ -7,6 +7,7 @@
 
   const form = document.getElementById('signInForm');
   const button = document.getElementById('signInBtn');
+  const buttonLabel = button.querySelector('.signin-button-label') || button;
   const emailField = document.getElementById('localEmailField');
   const email = document.getElementById('otherEmail');
   const status = document.getElementById('authModeStatus');
@@ -27,7 +28,7 @@
 
   function updateLabels() {
     if (!initialized) return;
-    button.textContent = text(cloudReady ? 'Continue with Google' : 'Continue locally');
+    buttonLabel.textContent = text(cloudReady ? 'Continue with Google' : 'Continue locally');
     status.textContent = cloudReady ? '' : text('This profile is saved on this device.');
   }
 
@@ -35,21 +36,30 @@
     event.preventDefault();
     if (button.disabled) return;
     button.disabled = true;
+    button.setAttribute('aria-busy', 'true');
     try {
-      SMD21Auth.saveConsent();
       if (cloudReady) {
-        await SMD21CloudAuth.startGoogleSignIn(returnTarget, {chooseAnother: true});
+        await SMD21CloudAuth.startGoogleSignIn(returnTarget, {chooseAnother: true, acceptTerms: true});
         return;
       }
+      SMD21Auth.saveConsent();
       SMD21Auth.saveAccount(email.value.trim(), 'local');
       location.replace(returnTarget);
     } catch {
       status.textContent = text('Sign-in could not start. Please try again.');
+      button.removeAttribute('aria-busy');
       button.disabled = false;
     }
   });
 
   window.addEventListener('smd21:languagechange', updateLabels);
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted) {
+      if (SMD21Auth.isReady()) location.replace(returnTarget);
+      button.removeAttribute('aria-busy');
+      button.disabled = !initialized;
+    }
+  });
   window.addEventListener('storage', (event) => {
     if (event.key === SMD21Auth.ACCOUNT && SMD21Auth.isReady()) location.replace(returnTarget);
   });

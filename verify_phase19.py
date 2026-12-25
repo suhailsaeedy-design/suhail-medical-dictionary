@@ -65,6 +65,9 @@ for sec in [P['core']]+P['packs']:
 for f in ['assets/js/cloud-auth.js','assets/js/login.js','assets/js/shell-navigation.js','assets/js/offline-packs.js','sw.js']:
     r=subprocess.run(['node','--check',f],cwd=R,capture_output=True,text=True)
     if r.returncode:E.append('JS syntax failed '+f)
+oauth_result=subprocess.run(['node','tools/verify_google_sign_in.cjs'],cwd=R,capture_output=True,text=True)
+if oauth_result.returncode:
+    E.append('Google sign-in regression failed: '+(oauth_result.stderr or oauth_result.stdout).strip())
 r=subprocess.run([sys.executable,'tools/build_release.py'],cwd=R,capture_output=True,text=True,timeout=120)
 if r.returncode:E.append('production build failed '+(r.stderr or r.stdout).strip())
 else:
