@@ -1,10 +1,28 @@
 // Creator portrait refresh: 2026-09-30
 const VERSION='smd-v21-phase36';
-const CORE_CACHE=VERSION+'-core-ui2'; // Refresh shell without discarding downloaded packs.
+const CORE_CACHE=VERSION+'-core-ui3'; // Refresh shell without discarding downloaded packs.
 const PACK_PREFIX=VERSION+'-pack-';
-const CORE=['./','./index.html','./offline.html','./privacy.html','./terms.html','./settings.html','./about.html','./auth-callback.html','./manifest.webmanifest','./version.json','./assets/vendor/bootstrap/bootstrap.min.css','./assets/css/app.css','./assets/css/unified-search.css','./assets/css/offline-packs.css','./assets/css/personal-workspace.css','./assets/css/shell-navigation.css','./assets/css/design-system.css','./assets/js/core.js','./assets/js/i18n.js','./assets/js/unified-search.js','./assets/js/auth.js','./assets/js/login.js','./assets/js/offline-packs.js','./assets/js/pwa.js','./assets/js/workspace-pages.js','./assets/js/backup-manager.js','./assets/js/update-manager.js','./assets/js/cloud-auth.js','./assets/js/cloud-sync.js','./assets/js/cloud-readiness.js','./assets/js/shell-navigation.js','./assets/images/logo-book.svg','./assets/images/hero-dark.webp','./assets/images/hero-light.webp','./assets/images/login-anatomy.webp','./assets/images/heart.webp','./assets/images/lungs.webp','./assets/images/pancreas.webp','./assets/images/knee.webp','./assets/images/neuron.svg','./assets/images/suhail-about-2026-10.webp','./assets/icons/apple-touch-icon-180.png','./assets/icons/icon-192.png','./assets/icons/icon-512.png','./data/offline-packs.json','./data/auth-config.json'];
+const CORE=['./','./index.html','./offline.html','./privacy.html','./terms.html','./settings.html','./about.html','./auth-callback.html','./manifest.webmanifest','./version.json','./assets/vendor/bootstrap/bootstrap.min.css','./assets/css/app.css','./assets/css/unified-search.css','./assets/css/offline-packs.css','./assets/css/personal-workspace.css','./assets/css/shell-navigation.css','./assets/css/design-system.css','./assets/js/core.js','./assets/js/i18n.js','./assets/js/unified-search.js','./assets/js/auth.js','./assets/js/login.js','./assets/js/offline-packs.js','./assets/js/pwa.js','./assets/js/workspace-pages.js','./assets/js/backup-manager.js','./assets/js/update-manager.js','./assets/js/cloud-auth.js','./assets/js/cloud-sync.js','./assets/js/cloud-readiness.js','./assets/js/shell-navigation.js','./assets/images/logo-book.svg','./assets/images/hero-dark.webp','./assets/images/hero-light.webp','./assets/images/login-anatomy.webp','./assets/images/heart.webp','./assets/images/anatomical-heart-study.webp','./assets/images/lungs.webp','./assets/images/pancreas.webp','./assets/images/knee.webp','./assets/images/neuron.svg','./assets/images/suhail-about-2026-10.webp','./assets/icons/apple-touch-icon-180.png','./assets/icons/icon-192.png','./assets/icons/icon-512.png','./data/offline-packs.json','./data/auth-config.json'];
+const PACK_UPDATES={
+  dictionary:['./app.html','./assets/js/dictionary.js','./assets/js/clinical-reference.js'],
+  anatomy:['./anatomy.html','./assets/js/anatomy.js','./assets/js/anatomy-real3d.js','./assets/js/anatomy-webgl.js','./data/anatomy/skeleton-mesh-labels.json'],
+  study:['./ai.html','./assets/js/ai-study.js']
+};
+async function refreshDownloadedPacks(){
+  const keys=await caches.keys();
+  await Promise.all(Object.entries(PACK_UPDATES).map(async([id,urls])=>{
+    const key=PACK_PREFIX+id;
+    if(!keys.includes(key))return;
+    try{
+      const cache=await caches.open(key);
+      await cache.addAll(urls.map(url=>new Request(url,{cache:'reload'})));
+    }catch(error){
+      console.warn('Offline pack update will be retried when the pack is downloaded again.',id,error);
+    }
+  }));
+}
 self.addEventListener('install',event=>{
-  event.waitUntil(caches.open(CORE_CACHE).then(cache=>cache.addAll(CORE)).then(()=>self.skipWaiting()));
+  event.waitUntil(caches.open(CORE_CACHE).then(cache=>cache.addAll(CORE)).then(refreshDownloadedPacks).then(()=>self.skipWaiting()));
 });
 self.addEventListener('activate',event=>{
   event.waitUntil(caches.keys().then(keys=>Promise.all(

@@ -38,7 +38,8 @@ for fn in ['app.html','anatomy.html','ai.html','offline.html','about.html','sett
     s=(root/fn).read_text(encoding='utf-8')
     if 'href="admin.html"' in s or 'href="admin-login.html"' in s:errors.append(f'{fn} exposes Admin in public workspace navigation')
 loginjs=(root/'assets/js/login.js').read_text(encoding='utf-8')
-if "safeReturns=new Set" not in loginjs or "returnTarget=safeReturns.has(requestedReturn)" not in loginjs:errors.append('login does not safely return to admin-login after account setup')
+if 'SMD21Auth.safeReturn' not in (root/'assets/js/login.js').read_text() or "'admin-login.html'" not in (root/'assets/js/auth.js').read_text():
+    errors.append('login does not safely return to admin-login after account setup')
 if re.search(r'location\.href\s*=\s*requestedReturn',loginjs):errors.append('unsafe open redirect to raw return parameter')
 # Admin pages should be separate and noindex; no password field/static secret gates.
 for fn in ['admin-login.html','admin.html']:

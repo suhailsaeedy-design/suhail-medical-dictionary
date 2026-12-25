@@ -74,7 +74,10 @@ for marker in ['function create(','safetyRx','kind:\'compare\'','kind:\'quiz\'',
 for page in ['app.html','anatomy.html','ai.html']:
     txt=(root/page).read_text(encoding='utf-8')
     if 'href="ai.html"' not in txt: errors.append(f'{page} shared shell missing AI Study navigation')
-    if txt.count('id="mobileMenu"')!=1: errors.append(f'{page} must have exactly one mobile Menu button')
+    if txt.count('aria-label="Primary navigation"') != 1:
+        errors.append(f'{page} must have one bottom navigation')
+    if 'class="app-sidebar"' in txt:
+        errors.append(f'{page} still has a sidebar')
 
 # accessibility baseline for AI controls
 for marker in ['aria-label="AI Study workspace"','aria-label="Saved study chats"','aria-label="Study message"','aria-label="Send message"','aria-label="Search terms to add to study context"','aria-label="AI provider mode"']:

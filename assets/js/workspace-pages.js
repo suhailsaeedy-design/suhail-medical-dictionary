@@ -9,11 +9,8 @@
   const toast=(m)=>{const t=$('#workspaceToast');if(!t)return;t.textContent=m;t.classList.remove('hidden');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.add('hidden'),1800)};
   function bindShell(){
     $('#accountEmail').textContent=account.email||'Local account';
-    $('#signOutBtn').addEventListener('click',async()=>{await SMD21Auth.signOut();location.href='index.html'});
-    $('#mobileMenu').addEventListener('click',()=>{$('#sidebar').classList.toggle('open');$('#drawerBackdrop').classList.toggle('show')});
-    $('#drawerBackdrop').addEventListener('click',()=>{$('#sidebar').classList.remove('open');$('#drawerBackdrop').classList.remove('show')});
     $('#topSearch').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.currentTarget.value.trim()){sessionStorage.setItem('smd21_pending_search',e.currentTarget.value.trim());location.href='app.html#dictionary'}});
-    document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('#topSearch').focus()}if(e.key==='Escape'){$('#sidebar').classList.remove('open');$('#drawerBackdrop').classList.remove('show')}});
+    document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('#topSearch').focus()}});
   }
   function currentChatKey(){return `smd21_ai_chats_${accountKey}`}
   function refreshCounts(){

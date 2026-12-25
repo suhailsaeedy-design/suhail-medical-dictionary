@@ -98,7 +98,7 @@
     else if(state.module==='calculators')renderCalculators();else if(state.module==='interactions')renderSafety();else renderLearning();
   }
   function openModule(id){
-    if(!labels[id])id='conditions';state.module=id;state.query='';state.specialty='all';state.selectedId=null;state.selectedCalc=null;$('#clinicalSearch').value='';workspace.classList.remove('hidden');renderWorkspace();requestAnimationFrame(()=>workspace.scrollIntoView({behavior:'smooth',block:'start'}));
+    if(!labels[id])id='conditions';state.module=id;state.query='';state.specialty='all';state.selectedId=null;state.selectedCalc=null;$('#clinicalSearch').value='';workspace.classList.remove('hidden');renderWorkspace();if(location.hash!=='#clinical'){document.body.dataset.dictionaryScreen='clinical';location.hash='clinical';}
   }
   function closeWorkspace(){workspace.classList.add('hidden');state.selectedId=null;state.selectedCalc=null;$('#clinicalDetail')?.classList.remove('has-selection');}
   function openTerm(id,module){const t=(state.data?.terms||[]).find(x=>x.id===id);if(!t)return false;const m=module||t.reference_module;if(!['conditions','procedures','drugs'].includes(m))return false;openModule(m);renderTermDetail(id);return true;}

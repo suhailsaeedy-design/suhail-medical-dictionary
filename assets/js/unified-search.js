@@ -6,8 +6,6 @@
   if(main&&!document.querySelector('.skip-link')){
     const a=document.createElement('a');a.className='skip-link';a.href='#mainContent';a.textContent='Skip to main content';document.body.prepend(a);
   }
-  const menuBtn=document.querySelector('#mobileMenu'),sidebar=document.querySelector('#sidebar');
-  if(menuBtn&&sidebar){if(!sidebar.id)sidebar.id='sidebar';menuBtn.setAttribute('aria-controls',sidebar.id);menuBtn.setAttribute('aria-expanded',String(sidebar.classList.contains('open')));const mo=new MutationObserver(()=>menuBtn.setAttribute('aria-expanded',String(sidebar.classList.contains('open'))));mo.observe(sidebar,{attributes:true,attributeFilter:['class']});}
   if(!input)return;
   const wrap=input.closest('.top-search')||input.parentElement;
   const box=document.createElement('div');box.className='global-search-results';box.id='globalSearchResults';box.setAttribute('role','listbox');box.setAttribute('aria-label','Unified medical search results');wrap.append(box);

@@ -55,8 +55,9 @@ for html in root.glob('*.html'):
         clean=ref.split('?')[0].split('#')[0]
         if clean and not (html.parent/clean).exists():errors.append(f'{html.name} missing local ref {clean}')
 app=(root/'app.html').read_text(encoding='utf-8'); js=(root/'assets/js/clinical-reference.js').read_text(encoding='utf-8'); ai=(root/'assets/js/ai-study.js').read_text(encoding='utf-8')
-sidebar=app.split('</aside>',1)[0]
-if 'Clinical Reference' in sidebar:errors.append('Clinical Reference must not be a separate Sidebar item')
+nav=app.split('<nav class="bottom-nav',1)[-1].split('</nav>',1)[0]
+if 'Clinical Reference' in nav or 'href="#clinical"' not in app:
+    errors.append('Clinical Reference must be reachable from Dictionary without adding a primary tab')
 for marker in ['clinicalWorkspace','clinicalTabs','clinicalSearch','clinicalSpecialty','clinicalList','clinicalDetail','aria-label="Clinical Reference workspace"']:
     if marker not in app:errors.append(f'app.html missing Phase 4 marker {marker}')
 for marker in ['reference_module','data-open-dictionary-term','ai.html?term=','speechSynthesis','pulse_pressure','safety_contract','learning_routes','data-calculator']:

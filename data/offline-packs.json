@@ -1,11 +1,11 @@
 {
-  "version": "21.32.2",
+  "version": "21.33.0",
   "cache_prefix": "smd-v21-phase36-pack-",
   "core": {
     "title": "Core Offline Shell",
     "description": "Sign-in/consent, Offline Packs manager, shared styles, icons and PWA controls.",
-    "files": 46,
-    "bytes": 932960,
+    "files": 47,
+    "bytes": 1022231,
     "urls": [
       "./",
       "./index.html",
@@ -43,6 +43,7 @@
       "./assets/images/hero-light.webp",
       "./assets/images/login-anatomy.webp",
       "./assets/images/heart.webp",
+      "./assets/images/anatomical-heart-study.webp",
       "./assets/images/lungs.webp",
       "./assets/images/pancreas.webp",
       "./assets/images/knee.webp",
@@ -81,7 +82,7 @@
         "./assets/css/visual-polish.css",
         "./assets/js/visual-polish.js"
       ],
-      "bytes": 1208555,
+      "bytes": 1207179,
       "files": 17
     },
     {
@@ -107,10 +108,11 @@
         "./assets/models/teeth-model.json",
         "./assets/models/eye-model.json",
         "./assets/models/sinuses-model.json",
-        "./data/crosslinks.json"
+        "./data/crosslinks.json",
+        "./data/anatomy/skeleton-mesh-labels.json"
       ],
-      "bytes": 574303,
-      "files": 17
+      "bytes": 603550,
+      "files": 18
     },
     {
       "id": "study",
@@ -126,7 +128,7 @@
         "./data/ai-config.json",
         "./data/index.json"
       ],
-      "bytes": 863335,
+      "bytes": 861487,
       "files": 6
     }
   ]

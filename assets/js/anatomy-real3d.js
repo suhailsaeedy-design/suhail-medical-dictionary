@@ -3,7 +3,7 @@
 
   const ASSET_ROOT='https://raw.githubusercontent.com/dev-christianmendes/anatomia_humana_3d/main/frontend/public/models';
   const MODEL_URLS={
-    skeleton:ASSET_ROOT+'/bodyparts3d-skeleton.glb',
+    skeleton:'https://raw.githubusercontent.com/dev-christianmendes/anatomia_humana_3d/b0e5f69a0061cd6f3f5ddb1e66a4a38128b9c211/frontend/public/models/bodyparts3d-skeleton.glb',
     muscles:{
       male:'https://raw.githubusercontent.com/NaS-Research/nas-website/main/public/learn/models/body/refined/body.glb',
       female:'https://raw.githubusercontent.com/slfresh/fitmitwith-anatomy-atlas/master/models/full-body-female-mobile.glb'
@@ -259,6 +259,7 @@
       camera=new THREE.PerspectiveCamera(32,1,.01,100000);
       controls=new OrbitControls(camera,canvas);
       controls.enableDamping=true;
+      controls.addEventListener('change',requestRender);
       controls.dampingFactor=.08;
       controls.enablePan=true;
       controls.enableZoom=true;
@@ -284,7 +285,6 @@
       raycaster=new THREE.Raycaster();
       pointer=new THREE.Vector2();
       resize();
-      animate();
     }
 
     function resize(){
@@ -295,6 +295,7 @@
       renderer.setSize(r.width,r.height,false);
       camera.aspect=r.width/r.height;
       camera.updateProjectionMatrix();
+      requestRender();
     }
 
     function visibleBox(root){
@@ -432,14 +433,19 @@
       root.add(group);
     }
 
-    function prepareGlb(root,asset,sex,gltf){
+    function prepareGlb(root,asset,sex,gltf,boneLabels){
       root.userData.smdBaseRotationX=0;
       root.userData.smdSex=sex;
       root.traverse(o=>{
         if(!o.isMesh)return;
         const def=nodeDefinitionFor(o,gltf);
         const ex=def?.extras||{};
-        const rawName=ex.name||ex.label||ex.sourceName||o.userData?.concept||o.userData?.structureId||def?.name||o.name||'';
+        const boneInfo=boneLabels?.[ex.sourceId||o.userData?.sourceId];
+        if(asset==='skeleton'&&!boneInfo){
+          throw new Error('The skeleton model contains a mesh without verified anatomical metadata.');
+        }
+        o.userData.smdBoneInfo=boneInfo;
+        const rawName=boneInfo?.name||ex.name||ex.label||ex.sourceName||o.userData?.concept||o.userData?.structureId||def?.name||o.name||'';
         const seed=hash01(rawName);
         const lower=String(rawName).toLowerCase();
         const layer=String(ex.atlasLayer||ex.layer||'').toLowerCase();
@@ -468,7 +474,7 @@
         const original=Array.isArray(o.material)?o.material[0]:o.material;
         let material;
         if(asset==='skeleton'){
-          material=makeMaterial(0xe8dfc5,1,.76);
+          material=boneInfo.group==='Eye structure'?eyeMaterial(rawName):makeMaterial(boneInfo.entryId?0xe8dfc5:0xb9c7bf,1,.76);
         }else if(eyePart){
           material=eyeMaterial(rawName);
         }else if(connective){
@@ -530,9 +536,15 @@
       const loadOne=(url)=>new Promise((resolve,reject)=>loader.load(url,resolve,undefined,reject));
       const primary=asset==='muscles'?MODEL_URLS.muscles[sex]:MODEL_URLS[asset];
       const fallback=asset==='muscles'?MODEL_FALLBACK_URLS.muscles[sex]:MODEL_FALLBACK_URLS[asset];
-      let gltf,baseRotationX=0;
+      let gltf,boneLabels,baseRotationX=0;
       try{
-        gltf=await loadOne(primary);
+        [gltf,boneLabels]=await Promise.all([
+          loadOne(primary),
+          asset==='skeleton'?fetch('data/anatomy/skeleton-mesh-labels.json').then(response=>{
+            if(!response.ok)throw new Error('Skeleton terminology could not be loaded.');
+            return response.json();
+          }).then(data=>data.parts):null
+        ]);
       }catch(error){
         if(!fallback)throw error;
         console.warn('Primary '+asset+' '+sex+' mesh failed; using fallback.',error);
@@ -541,7 +553,7 @@
       }
       const root=gltf?.scene||gltf?.scenes?.[0];
       if(!root)throw new Error('Detailed '+asset+' model did not contain a scene.');
-      prepareGlb(root,asset,sex,gltf);
+      prepareGlb(root,asset,sex,gltf,boneLabels);
       root.userData.smdBaseRotationX=baseRotationX;
       glbCache.set(cacheKey,root);
       return root;
@@ -682,6 +694,7 @@
           btn.classList.toggle('active',next);
           btn.setAttribute('aria-pressed',String(next));
           layerMeshVisibility(spec,next);
+          requestRender();
           if(selectedMesh&&!selectedMesh.visible)clearSelection();
           setTimeout(()=>centerAndFit(currentAssembly),0);
         });
@@ -725,9 +738,12 @@
         const base=mesh.userData.smdLayerVisible!==false;
         mesh.visible=base&&(!isolate||!selectedMesh||mesh===selectedMesh);
       }
+      requestRender();
     }
 
     function entryForMesh(mesh){
+      const bone=mesh?.userData?.smdBoneInfo;
+      if(bone)return entries.find(entry=>entry.id===bone.entryId)||null;
       const terms=new Set((mesh?.userData?.smdSearch||[]).filter(Boolean));
       if(!terms.size)return null;
 
@@ -755,17 +771,18 @@
 
     function meshInfo(mesh){
       const entry=entryForMesh(mesh);
+      const bone=mesh?.userData?.smdBoneInfo;
       const system=mesh?.userData?.smdSystem;
       const sys=SYSTEMS[system]||{};
       const side=SIDE_LABELS[String(mesh?.userData?.side||'').toLowerCase()]||'';
       const region=REGION_LABELS[mesh?.userData?.region]||entry?.region||'';
-      const name=entry?.name||meshName(mesh);
-      const location=entry?.location||[side,region].filter(Boolean).join(' ')||sys.label||'Human anatomy';
-      const description=entry?.description||(
+      const name=bone?.name||entry?.name||meshName(mesh);
+      const location=bone?.location||entry?.location||[side,region].filter(Boolean).join(' ')||sys.label||'Human anatomy';
+      const description=bone?.description||entry?.description||(
         name+' is shown as a selectable structure in the detailed human anatomy model. '+
         (sys.description||'Its position is displayed in relation to surrounding anatomical structures.')
       );
-      return{entry,name,location,description};
+      return{entry,name,location,description,group:bone?.group||entry?.group};
     }
 
     function showPopup(mesh,clientX,clientY){
@@ -798,6 +815,7 @@
         name:info.name,
         location:info.location,
         description:info.description,
+        group:info.group,
         entryId:info.entry?.id||null
       }}));
     }
@@ -814,16 +832,15 @@
       label.classList.remove('hidden');
     }
 
-    function animate(){
-      if(!renderer)return;
-      cancelAnimationFrame(raf);
-      const tick=()=>{
-        raf=requestAnimationFrame(tick);
-        controls?.update();
+    function requestRender(){
+      if(!active||!renderer||raf)return;
+      raf=requestAnimationFrame(()=>{
+        raf=0;
+        if(!active)return;
+        controls.update();
         updateLabel();
         renderer.render(scene,camera);
-      };
-      tick();
+      });
     }
 
     async function layerRoot(spec){
@@ -910,7 +927,12 @@
       const targets=[entry.name,entry.latin,entry.id].map(clean).filter(Boolean);
       let found=null,score=0;
       for(const mesh of selectableMeshes){
-        if(!mesh.visible)continue;
+        if(mesh.userData.smdLayerVisible===false)continue;
+        const bone=mesh.userData.smdBoneInfo;
+        if(bone){
+          if(bone.entryId===entry.id&&score<110){found=mesh;score=110;}
+          continue;
+        }
         for(const a of mesh.userData.smdSearch||[]){
           for(const b of targets){
             let s=0;
@@ -924,7 +946,7 @@
       if(found&&score>=75){highlight(found);showPopup(found);}
     }
 
-    function setLabels(value){labels=!!value;if(!labels)label.classList.add('hidden');}
+    function setLabels(value){labels=!!value;if(!labels)label.classList.add('hidden');requestRender();}
     function setIsolate(value){isolate=!!value;applyIsolation();}
     function reset(){
       if(!active||!currentAssembly)return;
@@ -934,7 +956,7 @@
       label.classList.add('hidden');
       centerAndFit(currentAssembly);
     }
-    function rotateStep(delta){if(active&&currentAssembly)currentAssembly.rotation.y+=delta;}
+    function rotateStep(delta){if(active&&currentAssembly){currentAssembly.rotation.y+=delta;requestRender();}}
     function panStep(dx,dy){
       if(!active||!camera||!controls||!currentAssembly)return;
       const box=visibleBox(currentAssembly);if(!box)return;
@@ -951,6 +973,7 @@
     }
     function hide(){
       active=false;
+      loadingToken++;
       stage.classList.remove('real3d-active','real3d-loading');
       layerBar.classList.add('hidden');
       label.classList.add('hidden');
@@ -976,12 +999,13 @@
         dispatchSelection(hits[0].object,info);
       }else{
         popup.classList.add('hidden');
+        requestRender();
       }
       lastPointer=null;
     });
     canvas.addEventListener('dblclick',e=>{e.preventDefault();reset();});
     canvas.addEventListener('pointercancel',()=>{lastPointer=null;pointerMoved=false;});
-    popup.querySelector('.real3d-popup-close').addEventListener('click',e=>{e.stopPropagation();popup.classList.add('hidden');});
+    popup.querySelector('.real3d-popup-close').addEventListener('click',e=>{e.stopPropagation();popup.classList.add('hidden');requestRender();});
 
     const ro=new ResizeObserver(()=>{resize();if(active&&currentAssembly)centerAndFit(currentAssembly);});
     ro.observe(stage);

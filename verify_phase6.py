@@ -16,15 +16,17 @@ try:
     vv=tuple(int(x) for x in str(ver.get('version','0.0.0')).split('.'))
     if vv[0]!=21 or vv<(21,5,0):errors.append('version.json must be v21.5.0 or newer for Phase 6')
 except Exception:errors.append('version.json semantic version invalid')
-# New pages are real shared-shell destinations, not duplicated page modals.
+# Workspace destinations are linked from the shared More menu.
+shell=(root/'assets/js/shell-navigation.js').read_text(encoding='utf-8')
+for href in ['href="about.html"','href="settings.html"','href="app.html#selected"']:
+    if href not in shell:errors.append(f'More menu missing {href}')
 for fn in ['app.html','anatomy.html','ai.html','offline.html','about.html','settings.html']:
     s=(root/fn).read_text(encoding='utf-8')
-    for href in ['href="about.html"','href="settings.html"']:
-        if href not in s:errors.append(f'{fn} missing shared-shell {href}')
+    if 'assets/js/shell-navigation.js' not in s:errors.append(f'{fn} missing shared navigation')
     if fn in ['app.html','anatomy.html','ai.html','offline.html'] and ('id="settingsModal"' in s or 'id="aboutModal"' in s):errors.append(f'{fn} still contains duplicate About/Settings modal')
 # Selected workspace runtime
 app=(root/'app.html').read_text(encoding='utf-8');djs=(root/'assets/js/dictionary.js').read_text(encoding='utf-8')
-for marker in ['data-mode="selected"','id="detailSelected"','id="selectedActions"','id="studySelected"','id="clearSelectedTerms"']:
+for marker in ['id="detailSelected"','id="selectedActions"','id="studySelected"','id="clearSelectedTerms"']:
     if marker not in app:errors.append(f'app.html missing {marker}')
 for marker in ["smd21_selected","state.mode==='selected'",'data-select','getSelected','ai.html?terms=']:
     if marker not in djs:errors.append(f'Selected runtime missing {marker}')

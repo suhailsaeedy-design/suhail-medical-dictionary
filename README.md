@@ -1,18 +1,18 @@
-# Suhail Medical Dictionary v21.18.0 — Account/PWA/Cloud Stability Checkpoint
+# Suhail Medical Dictionary v21.33.0
 
-This v21.18.0 checkpoint keeps the completed v21 feature set and adds reliable Google account switching/logout, verified full-offline download, creator profile integration, and activation against the live Supabase sync backend.
+An educational medical dictionary with 3D anatomy, clinical references and a personal study workspace.
 
 ## Phase 1 retained
-- Two-action login card with required Privacy + Terms consent.
+- One Google sign-in button. The browser remembers the account and the account menu offers sign-out. The self-hosted local mode uses one email field and one action.
 - Dark/Light plus English, Pashto, Dari, Persian, Arabic, Turkish and Chinese UI support.
-- Responsive shared sidebar/topbar shell.
-- 1,158-term / 17-category Dictionary, filtering, 1/2/3-column views, bookmarks, history and detail drawer.
-- Clinical Reference remains collapsible inside Dictionary.
+- A shared top bar and bottom navigation on phones and computers.
+- A paged 1,158-term dictionary with 17 categories, filters, desktop column views, bookmarks, history and a details sheet.
+- Clinical Reference opens from the Dictionary workspace.
 - PWA + GitHub Pages foundation.
 
 ## Phase 2 retained
 - `anatomy.html` in the same shared shell.
-- Skeleton / Muscles chooser and Male/Female schematic proportion presets.
+- Skeleton / Muscles chooser and Male/Female study models. Skeleton meshes use source-matched names and study notes.
 - Exactly 206 individually selectable bones plus 50 selectable major muscles.
 - Rotate, pan, zoom, reset, isolate, labels, search, highlight, pronunciation and muscle-layer controls.
 
