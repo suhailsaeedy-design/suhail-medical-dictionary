@@ -1,11 +1,11 @@
 {
-  "version": "21.33.1",
+  "version": "21.33.2",
   "cache_prefix": "smd-v21-phase36-pack-",
   "core": {
     "title": "Core Offline Shell",
     "description": "Sign-in/consent, Offline Packs manager, shared styles, icons and PWA controls.",
     "files": 47,
-    "bytes": 1022607,
+    "bytes": 1022679,
     "urls": [
       "./",
       "./index.html",
