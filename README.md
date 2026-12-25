@@ -1,4 +1,4 @@
-# Suhail Medical Dictionary v21.34.0
+# Suhail Medical Dictionary v21.34.1
 
 An educational medical dictionary with 3D anatomy, clinical references and a personal study workspace.
 
