@@ -28,6 +28,8 @@ pages=['app.html','anatomy.html','ai.html','offline.html','settings.html','about
 expected=['Home','Dictionary','3D Anatomy','AI Study','More']
 for f in pages:
     s=text(f)
+    if 'class="app-sidebar"' in s or 'id="mobileMenu"' in s:
+        errors.append(f'{f}: obsolete navigation drawer')
     if 'assets/css/shell-navigation.css' not in s:errors.append(f'{f}: shell navigation CSS missing')
     if 'assets/js/shell-navigation.js' not in s:errors.append(f'{f}: shell navigation JS missing')
     m=re.search(r'<nav class="[^"]*bottom-nav[^"]*"[^>]*>(.*?)</nav>',s,re.S)
@@ -49,7 +51,7 @@ markers=[
     "key: 'ai'", "href: 'ai.html'",
     "key: 'more'", "button: true",
     'app.html#selected','app.html#bookmarks','app.html#history','offline.html','settings.html#backupRestore',
-    'shellSidebarSignout', 'data-shell-signout', 'aria-haspopup', 'stopImmediatePropagation()',
+    'data-shell-signout', 'aria-haspopup', 'sheet.inert',
     'role="menuitem"', 'data-shell-more', 'aria-expanded'
 ]
 for m in markers:

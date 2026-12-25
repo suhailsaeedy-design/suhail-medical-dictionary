@@ -49,13 +49,14 @@
     if (page === 'ai.html') return 'ai';
 
     if (page === 'app.html') {
-      return !hash || hash === 'home' ? 'home' : 'dictionary';
+      return !hash || hash === 'home' || hash === 'mainContent' ? 'home' :
+        ['selected', 'bookmarks', 'history'].includes(hash) ? 'more' : 'dictionary';
     }
 
     return 'more';
   }
 
-  function navigationItem({ key, href = '', icon, label, button = false }) {
+  function navigationItem({ key, href = '', label, button = false }) {
     const isActive = activeNavigationKey() === key;
     const tag = button ? 'button' : 'a';
     const navigationAttribute = button
@@ -65,19 +66,27 @@
 
     return `
       <${tag} ${navigationAttribute} data-shell-key="${key}"${activeAttributes}>
-        <span class="shell-nav-icon" aria-hidden="true">${icon}</span>
+        <span class="shell-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${iconPaths[key]}</svg></span>
         <span class="shell-nav-label">${escapeHtml(label)}</span>
       </${tag}>
     `;
   }
 
+  const iconPaths = {
+    home: '<path d="m3 10 9-7 9 7v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 21v-7h6v7"/>',
+    dictionary: '<path d="M12 5v16M3 4h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5v15h-5a4 4 0 0 0-4 2 4 4 0 0 0-4-2H3z"/>',
+    anatomy: '<path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10"/>',
+    ai: '<path d="M11 3a9 9 0 0 0 7 7 9 9 0 0 0-7 7 9 9 0 0 0-7-7 9 9 0 0 0 7-7ZM19 15v6m-3-3h6"/>',
+    more: '<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
+  };
+
   function renderBottomNavigation() {
     const items = [
-      { key: 'home', href: 'app.html#home', icon: '⌂', label: 'Home' },
-      { key: 'dictionary', href: 'app.html#dictionary', icon: '▣', label: 'Dictionary' },
-      { key: 'anatomy', href: 'anatomy.html', icon: '◈', label: '3D Anatomy' },
-      { key: 'ai', href: 'ai.html', icon: '✦', label: 'AI Study' },
-      { key: 'more', icon: '•••', label: 'More', button: true },
+      { key: 'home', href: 'app.html#home', label: 'Home' },
+      { key: 'dictionary', href: 'app.html#dictionary', label: 'Dictionary' },
+      { key: 'anatomy', href: 'anatomy.html', label: '3D Anatomy' },
+      { key: 'ai', href: 'ai.html', label: 'AI Study' },
+      { key: 'more', label: 'More', button: true },
     ];
 
     document.querySelectorAll('nav.bottom-nav').forEach((navigation) => {
@@ -106,6 +115,8 @@
     `;
   }
 
+  let moreTrigger;
+
   function createMoreSheet() {
     if (query(SELECTORS.moreSheet)) return;
 
@@ -119,6 +130,7 @@
     sheet.setAttribute('role', 'dialog');
     sheet.setAttribute('aria-modal', 'true');
     sheet.setAttribute('aria-label', 'More navigation');
+    sheet.inert = true;
 
     sheet.innerHTML = `
       <div class="shell-more-head">
@@ -153,6 +165,8 @@
 
     if (!sheet || !backdrop) return;
 
+    if (!open && !sheet.classList.contains('open')) return;
+    sheet.inert = !open;
     sheet.classList.toggle('open', open);
     backdrop.classList.toggle('show', open);
 
@@ -162,28 +176,9 @@
 
     if (open) {
       sheet.querySelector('[data-shell-more-close]')?.focus();
+    } else {
+      moreTrigger?.focus();
     }
-  }
-
-  function createSidebarSignOut() {
-    document.querySelectorAll('.app-sidebar .sidebar-nav').forEach((navigation) => {
-      if (navigation.querySelector('[data-shell-sidebar-signout]')) return;
-
-      const divider = document.createElement('div');
-      divider.className = 'nav-spacer';
-      divider.dataset.shellLogoutDivider = '';
-
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'nav-btn shell-sidebar-signout';
-      button.dataset.shellSignout = '';
-      button.dataset.shellSidebarSignout = '';
-      button.innerHTML =
-        '<span aria-hidden="true">↪</span><span>Sign out</span>';
-
-      navigation.append(divider, button);
-      window.SMD21I18N?.translateTree?.(button);
-    });
   }
 
   function createAccountMenu() {
@@ -191,6 +186,8 @@
     if (!accountButton || query(SELECTORS.accountMenu)) return;
 
     accountButton.title = translate('Account');
+    const avatar = accountButton.querySelector('.avatar');
+    if (avatar) avatar.textContent = account().email?.charAt(0).toUpperCase() || 'S';
     accountButton.setAttribute('aria-haspopup', 'menu');
     accountButton.setAttribute('aria-expanded', 'false');
 
@@ -220,13 +217,10 @@
       'click',
       (event) => {
         event.preventDefault();
-        event.stopImmediatePropagation();
-
         const open = !menu.classList.contains('open');
         menu.classList.toggle('open', open);
         accountButton.setAttribute('aria-expanded', String(open));
       },
-      { capture: true },
     );
   }
 
@@ -242,12 +236,14 @@
     try {
       await window.SMD21Auth?.signOut?.();
     } finally {
-      location.href = 'index.html';
+      location.replace('index.html');
     }
   }
 
   function handleDocumentClick(event) {
-    if (event.target.closest('[data-shell-more]')) {
+    const trigger = event.target.closest('[data-shell-more]');
+    if (trigger) {
+      moreTrigger = trigger;
       event.preventDefault();
       setMoreSheetOpen(true);
       return;
@@ -261,6 +257,8 @@
       setMoreSheetOpen(false);
       return;
     }
+
+    if (event.target.closest('#shellMoreSheet a')) setMoreSheetOpen(false);
 
     if (event.target.closest('[data-shell-signout]')) {
       event.preventDefault();
@@ -281,6 +279,19 @@
   }
 
   function handleDocumentKeydown(event) {
+    const sheet = query(SELECTORS.moreSheet);
+    if (event.key === 'Tab' && sheet?.classList.contains('open')) {
+      const focusable = [...sheet.querySelectorAll('a, button')];
+      const first = focusable.at(0);
+      const last = focusable.at(-1);
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
     if (event.key !== 'Escape') return;
 
     setMoreSheetOpen(false);
@@ -308,11 +319,37 @@
     window.addEventListener('smd21:languagechange', refreshTranslatedAccountLabel);
   }
 
+  function bindWorkspacePanels() {
+    const select = query('[data-panel-select]');
+    if (!select) return;
+
+    const panels = [...document.querySelectorAll('[data-panel]')];
+    const viewport = query('.workspace-panels');
+    function changePanel() {
+      panels.forEach((panel) => { panel.hidden = panel.dataset.panel !== select.value; });
+      viewport.scrollTop = 0;
+    }
+    function followAnchor() {
+      if (location.hash !== '#backupRestore') return;
+      select.value = 'advanced';
+      changePanel();
+      const backup = query('#backupRestore');
+      if (backup) {
+        backup.closest('details').open = true;
+        requestAnimationFrame(() => backup.scrollIntoView({block:'nearest'}));
+      }
+    }
+    select.addEventListener('change', changePanel);
+    window.addEventListener('hashchange', followAnchor);
+    changePanel();
+    followAnchor();
+  }
+
   function initialize() {
     renderBottomNavigation();
     createMoreSheet();
-    createSidebarSignOut();
     createAccountMenu();
+    bindWorkspacePanels();
     bindEvents();
   }
 

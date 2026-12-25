@@ -78,7 +78,7 @@
     const list=$('#structureList');
     if(!arr.length){list.innerHTML=`<div class="empty-state" style="padding:24px 10px">${ui('No matching structures.')}</div>`;return;}
     list.innerHTML=arr.map(x=>`<button class="structure-item ${state.selected===x.id?'selected':''}" data-structure-id="${esc(x.id)}" role="option" aria-selected="${state.selected===x.id}"><b>${esc(x.name)}</b><small>${esc(x.latin)} · ${esc(x.location)}</small></button>`).join('');
-    if(state.selected)list.querySelector(`[data-structure-id="${CSS.escape(state.selected)}"]`)?.scrollIntoView({block:'nearest'});
+    if($('#structureDialog').open&&state.selected)list.querySelector(`[data-structure-id="${CSS.escape(state.selected)}"]`)?.scrollIntoView({block:'nearest'});
   }
 
   function detailLabel(x){
@@ -114,17 +114,17 @@
     speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(`${x.name}. ${x.latin}.`);u.lang='en-US';u.rate=.88;speechSynthesis.speak(u);
   }
 
-  function selectStructure(id,{speak=true}={}){
-    const entry=entryById(id);if(!entry)return;state.selected=id;renderList();renderDetail();scheduleDraw();real3d?.selectEntry?.(entry);if(speak&&$('#autoVoice').checked)pronounceSelected();
+  function selectStructure(id,{speak=true,highlight=true}={}){
+    const entry=entryById(id);if(!entry)return;state.selected=id;renderList();renderDetail();scheduleDraw();if(highlight)real3d?.selectEntry?.(entry);if(speak&&$('#autoVoice').checked)pronounceSelected();
   }
 
-  function renderRealMeshDetail(name,location,description){
+  function renderRealMeshDetail({name,location,description,group}){
     state.selected=null;renderList();
     $('#pronounceBtn').disabled=true;
     const typeNames={skeleton:'bone',muscles:'muscle',joints:'joint',ligaments:'ligament',organs:'organ',nerves:'nerve',vessels:'vessel',teeth:'tooth',eye:'eye',sinuses:'sinus'};
-    $('#detailType').textContent=`Detailed 3D ${typeNames[state.mode]||'anatomy'} structure`;
+    $('#detailType').textContent=group||`Detailed 3D ${typeNames[state.mode]||'anatomy'} structure`;
     $('#structureName').textContent=name||'Selected 3D structure';
-    $('#structureLatin').textContent='Open reference mesh';
+    $('#structureLatin').textContent='';
     $('#structureLocation').textContent=location||'Human anatomy';
     $('#structureDescription').textContent=description||'Selected structure from the detailed open anatomy model.';
     $('#openDictionaryBtn')?.classList.add('hidden');
@@ -159,12 +159,12 @@
   function enterViewer(mode){
     $('#anatomyChooser').classList.add('hidden');
     $('#anatomyViewer').classList.remove('hidden');
-    window.scrollTo(0,0);
+
     setMode(mode);
-    requestAnimationFrame(()=>{window.scrollTo(0,0);resizeCanvas();requestAnimationFrame(resizeCanvas)});
-    setTimeout(()=>{window.scrollTo(0,0);resizeCanvas();},90);
+    requestAnimationFrame(()=>{resizeCanvas();requestAnimationFrame(resizeCanvas)});
+    setTimeout(()=>{resizeCanvas();},90);
   }
-  function backToChooser(){state.selected=null;state.isolate=false;$('#isolateToggle').classList.remove('active');$('#isolateToggle').setAttribute('aria-pressed','false');real3d?.setIsolate?.(false);real3d?.hide?.();$('#anatomyViewer').classList.add('hidden');$('#anatomyChooser').classList.remove('hidden');window.speechSynthesis?.cancel?.();window.scrollTo({top:0,behavior:'smooth'});}
+  function backToChooser(){state.selected=null;state.isolate=false;$('#isolateToggle').classList.remove('active');$('#isolateToggle').setAttribute('aria-pressed','false');real3d?.setIsolate?.(false);real3d?.hide?.();$('#anatomyViewer').classList.add('hidden');$('#anatomyChooser').classList.remove('hidden');window.speechSynthesis?.cancel?.();}
 
   function sexAdjust(p,obj){let[x,y,z]=p;if(state.sex==='female'){if(obj.region==='pelvis')x*=1.11;if(obj.region==='shoulder'||obj.region==='chest')x*=.96;}return[x,y,z];}
   function transformPoint(p,obj,mode=state.mode){let[x,y,z]=sexAdjust(p,obj);y-=meta(mode).centerY;const cy=Math.cos(state.yaw),sy=Math.sin(state.yaw);let x1=x*cy+z*sy;let z1=-x*sy+z*cy;const cp=Math.cos(state.pitch),sp=Math.sin(state.pitch);let y1=y*cp-z1*sp;let z2=y*sp+z1*cp;return[x1,y1,z2];}
@@ -277,8 +277,9 @@
     }catch(err){$('#anatomyLoading').textContent=`Anatomy failed to load: ${err.message}`;console.error(err);}
   }
 
-  document.addEventListener('click',e=>{const enter=e.target.closest('[data-enter-mode]');if(enter){enterViewer(enter.dataset.enterMode);return;}const sex=e.target.closest('.sex-btn');if(sex){applySex(sex.dataset.sex);return;}const item=e.target.closest('[data-structure-id]');if(item){selectStructure(item.dataset.structureId);return;}});
+  document.addEventListener('click',e=>{const enter=e.target.closest('[data-enter-mode]');if(enter){ready.then(()=>{if(state.catalog)enterViewer(enter.dataset.enterMode)});return;}const sex=e.target.closest('.sex-btn');if(sex){applySex(sex.dataset.sex);return;}const item=e.target.closest('[data-structure-id]');if(item){$('#structureDialog').close();selectStructure(item.dataset.structureId);return;}});
   $('#backToAnatomy').addEventListener('click',backToChooser);
+  $('#showStructures').addEventListener('click',()=>{$('#structureDialog').showModal();$('#structureSearch').focus()});
   $$('.mode-btn').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mode)));
   $('#sexSelect').addEventListener('change',e=>applySex(e.target.value));
   $('#layerSelect').addEventListener('change',e=>{state.layer=e.target.value;if(state.selected){const x=entryById(state.selected);if(x&&state.layer!=='all'&&x.layer!==state.layer)state.selected=null;}renderList();renderDetail();scheduleDraw();});
@@ -289,15 +290,20 @@
   function setQuery(q){state.query=q.trim();$('#structureSearch').value=state.query;$('#topSearch').value=state.query;renderList();}
   $('#structureSearch').addEventListener('input',e=>setQuery(e.target.value));
   $('#topSearch').addEventListener('input',e=>{if(!$('#anatomyViewer').classList.contains('hidden'))setQuery(e.target.value);});
-  $('#structureSearch').addEventListener('keydown',e=>{if(e.key==='Enter'){const first=visibleEntries()[0];if(first)selectStructure(first.id);}});
+  $('#structureSearch').addEventListener('keydown',e=>{if(e.key==='Enter'){const first=visibleEntries()[0];if(first){$('#structureDialog').close();selectStructure(first.id);}}});
   $('#topSearch').addEventListener('keydown',e=>{if(e.key==='Enter'&&!$('#anatomyViewer').classList.contains('hidden')){const first=visibleEntries()[0];if(first)selectStructure(first.id);}});
   $('#rotateLeft').addEventListener('click',()=>{state.yaw-=.18;real3d?.rotateStep?.(-.18);scheduleDraw();});$('#rotateRight').addEventListener('click',()=>{state.yaw+=.18;real3d?.rotateStep?.(.18);scheduleDraw();});$('#panLeft').addEventListener('click',()=>{state.panX-=24;real3d?.panStep?.(-1,0);scheduleDraw();});$('#panRight').addEventListener('click',()=>{state.panX+=24;real3d?.panStep?.(1,0);scheduleDraw();});$('#panUp').addEventListener('click',()=>{state.panY-=24;real3d?.panStep?.(0,1);scheduleDraw();});$('#panDown').addEventListener('click',()=>{state.panY+=24;real3d?.panStep?.(0,-1);scheduleDraw();});$('#zoomIn').addEventListener('click',()=>{state.zoom*=1.12;real3d?.zoomStep?.(.88);clampView();scheduleDraw();});$('#zoomOut').addEventListener('click',()=>{state.zoom/=1.12;real3d?.zoomStep?.(1.13);clampView();scheduleDraw();});$('#resetView').addEventListener('click',()=>resetView());
   canvas.addEventListener('contextmenu',e=>e.preventDefault());canvas.addEventListener('pointerdown',onPointerDown);canvas.addEventListener('pointermove',onPointerMove);canvas.addEventListener('pointerup',onPointerUp);canvas.addEventListener('pointercancel',onPointerUp);canvas.addEventListener('wheel',e=>{e.preventDefault();state.zoom*=e.deltaY<0?1.08:.925;clampView();scheduleDraw();},{passive:false});
-  function toggleMenu(force){const open=force??!$('#sidebar').classList.contains('open');$('#sidebar').classList.toggle('open',open);$('#drawerBackdrop').classList.toggle('show',open);}$('#mobileMenu').addEventListener('click',()=>toggleMenu());$('#drawerBackdrop').addEventListener('click',()=>toggleMenu(false));
-  window.addEventListener('smd21:real3dselect',e=>{const d=e.detail||{};if(d.mode!==state.mode)return;if(d.entryId&&entryById(d.entryId)){selectStructure(d.entryId,{speak:false});return;}renderRealMeshDetail(d.name,d.location,d.description);});
+  window.addEventListener('smd21:real3dselect',e=>{const d=e.detail||{};if(d.mode!==state.mode)return;if(d.entryId&&entryById(d.entryId)){
+    selectStructure(d.entryId,{speak:false,highlight:false});
+    $('#structureName').textContent=d.name;
+    $('#structureLocation').textContent=d.location;
+    $('#structureDescription').textContent=d.description;
+    return;
+  }renderRealMeshDetail(d);});
   window.addEventListener('smd21:languagechange',()=>{setMode(state.mode,{reset:false});renderDetail();});
-  $('#signOutBtn').addEventListener('click',async()=>{await SMD21Auth.signOut();location.href='index.html';});const a=SMD21Auth.getAccount();$('#accountEmail').textContent=a?.email||'Local account';
-  document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('#topSearch').focus();}if(e.key==='Escape'){toggleMenu(false);}});
+  const a=SMD21Auth.getAccount();$('#accountEmail').textContent=a?.email||'Local account';
+  document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('#topSearch').focus();}});
   window.addEventListener('resize',resizeCanvas);window.visualViewport?.addEventListener('resize',resizeCanvas);window.addEventListener('orientationchange',()=>setTimeout(resizeCanvas,120));new ResizeObserver(resizeCanvas).observe(stage);new MutationObserver(scheduleDraw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
-  init();
+  const ready=init();
 })();

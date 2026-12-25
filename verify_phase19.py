@@ -17,8 +17,25 @@ if re.search(r'(service_role|sb_secret_)\s*[:=]\s*["\'][A-Za-z0-9_-]{12,}',read(
 ca=read('assets/js/cloud-auth.js'); lg=read('assets/js/login.js'); sh=read('assets/js/shell-navigation.js'); off=read('assets/js/offline-packs.js'); about=read('about.html')
 for m in ['chooseAnother','prompt','select_account','clearSession']:
     if m not in ca:E.append('account-switch marker missing '+m)
-if 'beginGoogle(true)' not in lg or 'beginGoogle(false)' not in lg:E.append('current/other account paths not separated')
-if 'shellSidebarSignout' not in sh or 'SMD21Auth?.signOut' not in sh:E.append('sidebar logout wiring missing')
+login=read('index.html')
+if len(re.findall(r'<button\b[^>]*type="submit"',login))!=1 or 'chooseAnother: true' not in lg:
+    E.append('login must offer one action and open the account chooser')
+if not all(marker in lg for marker in ('SMD21Auth.isReady()', 'location.replace(returnTarget)')):
+    E.append('existing accounts must enter without signing in again')
+if 'data-shell-signout' not in sh or 'SMD21Auth?.signOut' not in sh:
+    E.append('shared menu logout wiring missing')
+taxonomy=load('data/anatomy/skeleton-mesh-labels.json')['parts']
+catalog={b['id'] for b in load('data/anatomy/catalog.json')['bones']}
+if len(taxonomy)!=258 or not {item.get('entryId') for item in taxonomy.values()}-{None} <= catalog:
+    E.append('skeleton mesh coverage or study reference mismatch')
+for key,item in taxonomy.items():
+    name=item.get('name','')
+    if not re.fullmatch(r'FJ\d+',key) or not name or name.startswith(('STR-', 'SYS-', 'FJ')):
+        E.append('skeleton has missing or code-only anatomy data: '+key)
+    if (not item.get('entryId') or item.get('location')) and not item.get('description'):
+        E.append('missing skeleton mesh description: '+key)
+if not any('./data/anatomy/skeleton-mesh-labels.json' in pack['urls'] for pack in P['packs']):
+    E.append('skeleton metadata missing from offline anatomy pack')
 for m in ['requestPersistentStorage','verifyAll','Full offline library is ready']:
     if m not in off:E.append('full offline marker missing '+m)
 if 'suhail-about-2026-10.webp' not in about:E.append('creator portrait not wired')

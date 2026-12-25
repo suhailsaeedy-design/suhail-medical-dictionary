@@ -423,15 +423,6 @@
     const account = SMD21Auth.getAccount();
     if (account?.email) $('#accountEmail').textContent = account.email;
 
-    $('#mobileMenu').addEventListener('click', () => {
-      $('#sidebar').classList.toggle('open');
-      $('#drawerBackdrop').classList.toggle('show');
-    });
-
-    $('#drawerBackdrop').addEventListener('click', () => {
-      $('#sidebar').classList.remove('open');
-      $('#drawerBackdrop').classList.remove('show');
-    });
 
     return true;
   }

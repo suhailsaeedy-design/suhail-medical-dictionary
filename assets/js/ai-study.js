@@ -176,16 +176,13 @@
   }
 
   function autoResize(){const x=$('#promptInput');x.style.height='auto';x.style.height=Math.min(x.scrollHeight,130)+'px'}
-  function toggleAppMenu(force){const open=force??!$('#sidebar').classList.contains('open');$('#sidebar').classList.toggle('open',open);if(open)$('#studySidebar').classList.remove('mobile-open');syncBackdrop()}
-  function toggleChats(force){const open=force??!$('#studySidebar').classList.contains('mobile-open');$('#studySidebar').classList.toggle('mobile-open',open);if(open)$('#sidebar').classList.remove('open');syncBackdrop()}
-  function syncBackdrop(){const show=$('#sidebar').classList.contains('open')||$('#studySidebar').classList.contains('mobile-open');$('#drawerBackdrop').classList.toggle('show',show)}
-  function closeDrawers(){$('#sidebar').classList.remove('open');$('#studySidebar').classList.remove('mobile-open');syncBackdrop()}
+  function closeDrawers(){if($('#studySidebar').open)$('#studySidebar').close();}
 
   document.addEventListener('click',e=>{
     const action=e.target.closest('[data-study-action]');if(action){submit(action.dataset.studyAction);return;}
     const chat=e.target.closest('.chat-main');if(chat){state.activeId=chat.closest('.chat-item').dataset.chatId;renderAll();closeDrawers();return;}
-    const ren=e.target.closest('[data-rename-chat]');if(ren){state.pendingRename=ren.dataset.renameChat;const c=state.chats.find(x=>x.id===state.pendingRename);$('#renameInput').value=c?.title||'';$('#renameModal').classList.remove('hidden');setTimeout(()=>$('#renameInput').focus(),20);return;}
-    const del=e.target.closest('[data-delete-chat]');if(del){state.pendingDelete=del.dataset.deleteChat;$('#deleteModal').classList.remove('hidden');return;}
+    const ren=e.target.closest('[data-rename-chat]');if(ren){state.pendingRename=ren.dataset.renameChat;const c=state.chats.find(x=>x.id===state.pendingRename);$('#renameInput').value=c?.title||'';closeDrawers();$('#renameModal').classList.remove('hidden');setTimeout(()=>$('#renameInput').focus(),20);return;}
+    const del=e.target.closest('[data-delete-chat]');if(del){state.pendingDelete=del.dataset.deleteChat;closeDrawers();$('#deleteModal').classList.remove('hidden');return;}
     const toggle=e.target.closest('[data-toggle-context]');if(toggle){toggleContext(toggle.dataset.toggleContext);return;}
     const add=e.target.closest('[data-add-context]');if(add){toggleContext(add.dataset.addContext,true);return;}
     const rem=e.target.closest('[data-remove-context]');if(rem){toggleContext(rem.dataset.removeContext,false);return;}
@@ -206,11 +203,11 @@
       showToast(err.message||'Could not start verified sign-in');
     }
   });
-  $('#mobileMenu').addEventListener('click',()=>toggleAppMenu());$('#mobileChats').addEventListener('click',()=>toggleChats());$('#drawerBackdrop').addEventListener('click',closeDrawers);
+  $('#mobileChats').addEventListener('click',()=>$('#studySidebar').showModal());
+  $('#openStudyTools').addEventListener('click',()=>$('#studyToolsDialog').showModal());
   
   $('#cancelRename').addEventListener('click',()=>$('#renameModal').classList.add('hidden'));$('#saveRename').addEventListener('click',()=>{const c=state.chats.find(x=>x.id===state.pendingRename);const v=$('#renameInput').value.trim();if(c&&v){c.title=v.slice(0,80);touch(c);renderAll()}$('#renameModal').classList.add('hidden')});
   $('#cancelDelete').addEventListener('click',()=>$('#deleteModal').classList.add('hidden'));$('#confirmDelete').addEventListener('click',()=>{const id=state.pendingDelete;state.chats=state.chats.filter(x=>x.id!==id);if(state.activeId===id)state.activeId=state.chats[0]?.id||null;if(!state.chats.length)newChat(false);if(!state.activeId)state.activeId=state.chats[0].id;saveStore();$('#deleteModal').classList.add('hidden');renderAll()});
-  $('#signOutBtn').addEventListener('click',async()=>{await SMD21Auth.signOut();location.href='index.html'});
   document.addEventListener('change',e=>{if(e.target.matches('[data-lang-select]'))setTimeout(renderAll,0)});
   document.addEventListener('keydown',e=>{const card=e.target.closest?.('.flashcard');if(card&&(e.key==='Enter'||e.key===' ')){e.preventDefault();card.click();return;}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('#topSearch').focus()}if(e.key==='Escape'){closeDrawers();$$('.modal-shell').forEach(x=>x.classList.add('hidden'))}});
 

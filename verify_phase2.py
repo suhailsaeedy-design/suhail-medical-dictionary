@@ -103,14 +103,14 @@ anatomy_js=(root/'assets/js/anatomy.js').read_text(encoding='utf-8')
 app_html=(root/'app.html').read_text(encoding='utf-8')
 for required_text in ['Skeleton','Muscles','Male','Female','rotateLeft','panLeft','zoomIn','resetView','isolateToggle','labelsToggle','pronounceBtn','layerSelect']:
     if required_text not in anatomy_html: errors.append(f'anatomy.html missing UI feature marker: {required_text}')
-if 'Back to Anatomy &amp; Muscles' not in anatomy_html and 'Back to Anatomy Systems' not in anatomy_html: errors.append('anatomy.html missing back-to-anatomy control')
+if 'id="backToAnatomy"' not in anatomy_html: errors.append('anatomy.html missing back-to-anatomy control')
 for marker in ['hitTest(','speechSynthesis','setMode(','state.zoom','state.panX','state.yaw','206']:
     if marker not in anatomy_js: errors.append(f'anatomy.js missing runtime feature marker: {marker}')
 if 'anatomy.html' not in app_html: errors.append('Dictionary shared shell has no 3D Anatomy navigation')
-if anatomy_html.count('id="mobileMenu"')!=1: errors.append('Anatomy mobile shell must have exactly one Menu button')
-# Ensure Clinical Reference is not a sidebar destination on Anatomy page
-sidebar_chunk=anatomy_html.split('</aside>',1)[0]
-if 'Clinical Reference' in sidebar_chunk: errors.append('Clinical Reference must not be a separate Anatomy sidebar item')
+if anatomy_html.count('aria-label="Primary navigation"') != 1:
+    errors.append('Anatomy must have one shared bottom navigation')
+if 'app-sidebar' in anatomy_html or 'id="mobileMenu"' in anatomy_html:
+    errors.append('Anatomy still has a primary navigation drawer')
 
 # accessibility baseline: key interactive canvas and search must be labelled
 for marker in ['aria-label="Interactive 3D anatomy model"','aria-label="Search anatomy"','aria-label="Viewer controls"','role="listbox"']:

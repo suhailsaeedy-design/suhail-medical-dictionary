@@ -178,7 +178,7 @@
       '  v_normal=normalize(vec3(nx,ny,nnz));',
       '  v_color=a_color;',
       '}'
-    ].join('\\n');
+    ].join('\n');
     const fs=[
       'precision mediump float;',
       'varying vec3 v_normal;',
@@ -194,7 +194,7 @@
       '  vec3 rgb=clamp(v_color.rgb*light,0.0,1.0);',
       '  gl_FragColor=vec4(rgb,v_color.a);',
       '}'
-    ].join('\\n');
+    ].join('\n');
 
     let prog;
     try{prog=program(gl,vs,fs);}

@@ -19,3 +19,5 @@ The optional online detailed Anatomy viewer uses open-licensed anatomy assets an
 Changes made by this project include runtime material calibration, studio lighting, mobile camera fitting, structure selection, green selection highlighting, popup information, and small non-diagnostic eye-context geometry when a muscle asset does not include visible eyeball structures.
 
 The detailed models are educational reference models and are not intended for diagnosis, clinical measurement, treatment planning, or surgical planning.
+
+The [skeleton label map](data/anatomy/skeleton-mesh-labels.json) uses BodyParts3D source IDs and English labels from the matching [pinned atlas and mesh](https://github.com/dev-christianmendes/anatomia_humana_3d/tree/b0e5f69a0061cd6f3f5ddb1e66a4a38128b9c211/frontend/public/models). Study notes reference [OpenStax Anatomy and Physiology 2e, Chapters 7 and 8](https://openstax.org/books/anatomy-and-physiology-2e/pages/7-chapter-review).

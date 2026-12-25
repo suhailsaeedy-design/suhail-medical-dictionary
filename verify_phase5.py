@@ -69,9 +69,11 @@ for html in root.glob('*.html'):
         if clean and not (html.parent/clean).exists():errors.append(f'{html.name} missing local ref {clean}')
 for fn in ['app.html','anatomy.html','ai.html']:
     s=(root/fn).read_text(encoding='utf-8')
-    if 'href="offline.html"' not in s:errors.append(f'{fn} missing Offline Packs shared-shell link')
+    if 'assets/js/shell-navigation.js' not in s:errors.append(f'{fn} missing shared navigation')
+if 'href="offline.html"' not in (root/'assets/js/shell-navigation.js').read_text():
+    errors.append('Shared More menu is missing Offline Packs')
 off=(root/'offline.html').read_text(encoding='utf-8')
-for marker in ['installedPackCount','offlineCoverage','installNow','downloadAll','removeAll','storageBar','packGrid','data-i18n="offlinePacks"']:
+for marker in ['installedPackCount','offlineCoverage','installNow','downloadAll','removeAll','storageBar','packGrid']:
     if marker not in off:errors.append(f'offline.html missing {marker}')
 # Runtime contract
 js=(root/'assets/js/offline-packs.js').read_text(encoding='utf-8'); pwa=(root/'assets/js/pwa.js').read_text(encoding='utf-8'); sw=(root/'sw.js').read_text(encoding='utf-8')
