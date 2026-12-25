@@ -585,7 +585,14 @@ body.app-login {
 .ai-page .chat-sheet-actions { display: flex; gap: 5px; align-items: center; }
 .ai-page .chat-sheet-actions button { min-height: 40px; padding: 3px 7px; }
 .ai-page .chat-panel .study-mode { align-self: flex-start; margin: 0 9px 5px; }
-.ai-page .ai-shell .app-sheet.study-sidebar, .ai-page .ai-shell .app-sheet.study-tools { position: fixed; margin: auto; }
+.ai-page .ai-shell .app-sheet.study-sidebar, .ai-page .ai-shell .app-sheet.study-tools {
+  position: fixed;
+  inset: 0;
+  width: min(560px, calc(100vw - 24px));
+  margin: auto;
+  transform: none;
+  transition: none;
+}
 .anatomy-page .viewer-title-row :is(#backToAnatomy,#showStructures) { min-height: 38px; padding: 3px 7px; white-space: nowrap; }
 .anatomy-page #structureDialog .structure-list { min-height: 0; overflow: auto; }
 
@@ -657,4 +664,10 @@ body.app-login {
   #clinicalReference .clinical-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
   #clinicalReference .clinical-card-top { display: none; }
   #clinicalReference .clinical-card h3 { font-size: .8rem; }
+}
+
+@media(max-width: 360px) {
+  .dictionary-page .app-main { padding-block: 5px !important; }
+  .dictionary-screen { gap: 4px; }
+  .dictionary-screen .toolbar-card { padding: 6px !important; }
 }
