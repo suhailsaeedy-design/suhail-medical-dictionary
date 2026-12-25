@@ -1,9 +1,9 @@
-# Suhail Medical Dictionary v21.33.2
+# Suhail Medical Dictionary v21.34.0
 
 An educational medical dictionary with 3D anatomy, clinical references and a personal study workspace.
 
 ## Phase 1 retained
-- One Google sign-in button. The browser remembers the account and the account menu offers sign-out. The self-hosted local mode uses one email field and one action.
+- Animated sign-in with one Google button, a remembered account, and sign-out in the account menu. If Google returns in a separate browser, the return screen offers a new sign-in there. Local mode uses one email field and one action.
 - Dark/Light plus English, Pashto, Dari, Persian, Arabic, Turkish and Chinese UI support.
 - A shared top bar and bottom navigation on phones and computers.
 - A paged 1,158-term dictionary with 17 categories, filters, desktop column views, bookmarks, history and a details sheet.

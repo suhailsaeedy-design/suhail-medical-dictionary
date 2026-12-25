@@ -1,0 +1,238 @@
+/* The sign-in and Google return share one visual treatment. */
+body.atlas-signin {
+  --signin-paper: #eaf5f0;
+  --signin-muted: #a8c4c1;
+  --signin-mint: #99edd1;
+  --signin-border: #a4d8cb35;
+  color: var(--signin-paper);
+  background:
+    radial-gradient(ellipse at 81% 19%, #245448 0%, transparent 54%),
+    radial-gradient(ellipse at 5% 92%, #103e45 0%, transparent 58%),
+    #081c24;
+}
+.atlas-signin .login-header {
+  min-height: 58px;
+  border-color: var(--signin-border);
+  background: #0c2429a8;
+  backdrop-filter: blur(14px);
+}
+.atlas-signin .top-brand { color: var(--signin-paper); }
+.atlas-signin .login-header .top-select[data-lang-select] {
+  color: var(--signin-paper);
+  border-color: var(--signin-border);
+  background: #143438;
+}
+.atlas-signin .login-stage {
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
+  gap: clamp(17px, 4.3vw, 68px);
+  width: min(100%, 1130px);
+  padding: 15px clamp(14px, 3vw, 34px) max(16px, env(safe-area-inset-bottom, 0px));
+  scrollbar-width: thin;
+}
+.atlas-signin .signin-art {
+  position: relative;
+  isolation: isolate;
+  height: clamp(265px, 67dvh, 525px);
+  border-radius: clamp(20px, 3vw, 34px);
+  border-color: #a7e5d35e;
+  background: #122d32;
+  box-shadow: 0 22px 65px #010b1964, 0 0 36px #85ffe014;
+  animation: signin-enter .7s ease-out both;
+}
+.signin-art img {
+  position: absolute;
+  inset: 0;
+  object-fit: cover;
+  object-position: center 44%;
+  animation: signin-heart 5s ease-in-out infinite;
+}
+.signin-art::before, .signin-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.signin-art::before {
+  z-index: 1;
+  background:
+    linear-gradient(180deg, #05202729, transparent 26%, transparent 66%, #051e25c7),
+    radial-gradient(ellipse, transparent 43%, #081d28a6 100%);
+}
+.signin-art::after {
+  z-index: 1;
+  opacity: .3;
+  background-image:
+    linear-gradient(#d4fff62c 1px, transparent 1px),
+    linear-gradient(90deg, #d4fff62c 1px, transparent 1px);
+  background-size: 26px 26px;
+  mask-image: linear-gradient(#000, transparent 38% 74%, #000);
+}
+.signin-orbit {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: 53%;
+  width: min(88%, 450px);
+  height: 38%;
+  border: 1px solid #abffe4a6;
+  border-block-start-color: #a3ffe421;
+  border-radius: 50%;
+  box-shadow: 0 0 14px #73f4d253, inset 0 0 14px #73f4d225;
+  pointer-events: none;
+}
+.signin-orbit-main { transform: translate(-50%, -50%) rotate(-16deg); animation: signin-orbit-main 5s ease-in-out infinite; }
+.signin-orbit-cross { transform: translate(-50%, -50%) rotate(21deg); animation: signin-orbit-cross 5s ease-in-out infinite; }
+.signin-orbit-main::after,
+.signin-orbit-cross::after {
+  content: "";
+  position: absolute;
+  top: 56%;
+  right: 0;
+  width: 7px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #d4fff1;
+  box-shadow: 0 0 8px 2px #79ffd8, 0 0 25px 4px #7dffe682;
+}
+.signin-orbit-cross::after { left: 3%; right: auto; top: 27%; width: 5px; }
+.signin-trace {
+  position: absolute;
+  z-index: 2;
+  width: 84%;
+  height: clamp(22px, 5.5dvh, 56px);
+  bottom: 7%;
+  left: 8%;
+  opacity: .87;
+  background: linear-gradient(90deg, #89efcf54 15%, #d6fff6 48%, #8bf0d56b 69%, #89efcf54 85%) 145% 0 / 220% 100%;
+  clip-path: polygon(0 54%, 22% 54%, 26% 43%, 29% 54%, 37% 54%, 44% 91%, 49% 9%, 54% 67%, 58% 49%, 63% 54%, 75% 54%, 79% 45%, 84% 54%, 100% 54%, 100% 59%, 84% 59%, 79% 50%, 75% 59%, 63% 59%, 58% 54%, 54% 74%, 49% 17%, 44% 99%, 37% 59%, 29% 59%, 26% 48%, 22% 59%, 0 59%);
+  animation: signin-scan 3.6s linear infinite;
+  pointer-events: none;
+}
+.atlas-signin .login-form-panel {
+  padding: clamp(17px, 3vw, 36px);
+  border: 1px solid var(--signin-border);
+  border-radius: clamp(18px, 3vw, 30px);
+  background: linear-gradient(145deg, #183e4095, #0d252bed 65%);
+  box-shadow: 0 18px 52px #0004, inset 0 1px #effff218;
+  backdrop-filter: blur(16px);
+  animation: signin-enter .7s .09s ease-out both;
+}
+.atlas-signin .login-form-panel h1 {
+  max-width: 16ch;
+  color: var(--signin-paper);
+  font-size: clamp(1.8rem, 4.2vw, 3.32rem);
+  font-weight: 740;
+  line-height: 1.04;
+  letter-spacing: -.045em;
+}
+.atlas-signin .login-form-panel > p {
+  color: var(--signin-muted);
+  margin: 9px 0 18px;
+  line-height: 1.4;
+}
+.atlas-signin :is([hidden], form[hidden]) { display: none !important; }
+.atlas-signin .login-legal,
+.atlas-signin #authModeStatus { color: var(--signin-muted); }
+.atlas-signin .login-legal a { color: var(--signin-mint); text-decoration-thickness: 1px; }
+.atlas-signin #otherEmail {
+  color: var(--signin-paper);
+  background: #102d34;
+  border-color: #83ccc278;
+}
+.atlas-signin #otherEmail::placeholder { color: var(--signin-muted); }
+.atlas-signin .signin-button {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: center;
+  width: 100%;
+  min-height: 49px;
+  padding: 8px 39px;
+  overflow: hidden;
+  color: #0a3029;
+  background: linear-gradient(112deg, #b5f8df, #74d9b9 72%, #81e5cf);
+  border: 1px solid #b8ffe9b2;
+  border-radius: 14px;
+  box-shadow: 0 8px 25px #4ee5bb38, inset 0 1px #ecfff2c4;
+  font-size: .96rem;
+  font-weight: 760;
+  text-align: center;
+  text-decoration: none;
+  transition: box-shadow .2s, transform .2s;
+}
+.atlas-signin .signin-button::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(108deg, transparent 30%, #fff9 48%, transparent 66%) 115% 0 / 190% 100%;
+  animation: signin-scan 5s linear infinite;
+}
+.atlas-signin .signin-button::after {
+  content: "→";
+  position: absolute;
+  inset-inline-end: 15px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 1.16rem;
+}
+[dir="rtl"] .atlas-signin .signin-button::after { content: "←"; }
+.atlas-signin .signin-button:hover:enabled {
+  transform: translateY(-1px);
+  box-shadow: 0 11px 32px #4ee5bb55, inset 0 1px #ecfff2c4;
+}
+.atlas-signin .signin-button[aria-busy="true"]::after {
+  content: "";
+  width: 15px;
+  height: 15px;
+  border: 2px solid #0a30294a;
+  border-top-color: #0a3029;
+  border-radius: 50%;
+  animation: signin-spin .7s linear infinite;
+}
+.atlas-signin :focus-visible { outline: 2px solid var(--signin-mint); outline-offset: 3px; }
+@keyframes signin-enter {
+  from { opacity: 0; transform: translateY(12px) scale(.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes signin-heart {
+  0%, 40%, 100% { transform: scale(1.005); }
+  9% { transform: scale(1.046); }
+  17% { transform: scale(1.017); }
+  25% { transform: scale(1.037); }
+}
+@keyframes signin-orbit-main {
+  0%, 100% { transform: translate(-50%, -50%) rotate(-16deg); opacity: .65; }
+  50% { transform: translate(-50%, -50%) rotate(-24deg) scale(1.03); opacity: .92; }
+}
+@keyframes signin-orbit-cross {
+  0%, 100% { transform: translate(-50%, -50%) rotate(21deg); opacity: .37; }
+  50% { transform: translate(-50%, -50%) rotate(30deg) scale(.96); opacity: .67; }
+}
+@keyframes signin-scan { to { background-position: -95% 0; } }
+@keyframes signin-spin { to { transform: translateY(-50%) rotate(360deg); } }
+
+@media(max-width: 700px) {
+  .atlas-signin .login-stage {
+    grid-template-columns: minmax(0, 1fr);
+    width: min(100%, 520px);
+    gap: clamp(10px, 2.5dvh, 22px);
+  }
+  .atlas-signin .signin-art { height: clamp(172px, 40dvh, 310px); }
+  .signin-art img { object-position: center 45%; }
+  .atlas-signin .login-form-panel { padding: 15px; }
+  .atlas-signin .login-form-panel h1 { font-size: clamp(1.63rem, 6.3vw, 2.2rem); }
+  .atlas-signin .login-form-panel > p { margin: 5px 0 12px; }
+}
+@media(max-height: 555px) {
+  .atlas-signin .login-stage { align-content: start; }
+  .atlas-signin .signin-art { height: clamp(145px, 31dvh, 220px); }
+}
+@media(prefers-reduced-motion: reduce) {
+  .atlas-signin :is(.signin-art,.signin-art img,.signin-orbit,.signin-trace,.login-form-panel),
+  .atlas-signin .signin-button::before,
+  .atlas-signin .signin-button[aria-busy="true"]::after { animation: none; transition: none; }
+}
+[data-motion="reduce"] .atlas-signin :is(.signin-art,.signin-art img,.signin-orbit,.signin-trace,.login-form-panel),
+[data-motion="reduce"] .atlas-signin .signin-button::before,
+[data-motion="reduce"] .atlas-signin .signin-button[aria-busy="true"]::after { animation: none; transition: none; }

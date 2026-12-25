@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  const CURRENT_VERSION='21.33.2';
+  const CURRENT_VERSION='21.34.0';
   const $=s=>document.querySelector(s);
   let last=null;
   async function latestRelease(){
