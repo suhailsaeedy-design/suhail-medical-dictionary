@@ -18,9 +18,19 @@ body.atlas-signin {
 }
 .atlas-signin .top-brand { color: var(--signin-paper); }
 .atlas-signin .login-header .top-select[data-lang-select] {
+  -webkit-appearance: none;
+  appearance: none;
+  color-scheme: dark;
   color: var(--signin-paper);
   border-color: var(--signin-border);
-  background: #143438;
+  padding-inline: 10px 29px;
+  background:
+    linear-gradient(45deg, transparent 49%, #dff9ed 50%) right 15px center / 5px 5px no-repeat,
+    linear-gradient(135deg, #dff9ed 50%, transparent 51%) right 10px center / 5px 5px no-repeat,
+    #143438;
+}
+[dir="rtl"] .atlas-signin .login-header .top-select[data-lang-select] {
+  background-position: left 10px center, left 15px center, 0 0;
 }
 .atlas-signin .login-stage {
   grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
